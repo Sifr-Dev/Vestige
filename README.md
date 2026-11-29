@@ -1,6 +1,10 @@
+<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/Vestige/main/assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
+
 # Vestige
 
 **Heap-retention regression diagnostics and CI budget gates for .NET on Linux.**
+
+**English** | [العربية](README.ar.md)
 
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=1b1f27)](https://dotnet.microsoft.com/)
 [![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#limitations)
