@@ -4,11 +4,11 @@
 
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=1b1f27)](https://dotnet.microsoft.com/)
 [![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#limitations)
-[![CI](https://github.com/Sifr-Dev/tenure/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/tenure/actions/workflows/ci.yml)
+[![CI](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml)
 
-> The GitHub repository remains `Sifr-Dev/tenure`; Vestige is the product name.
-> The assembly, tool command and NuGet package ID remain `Tenure` / `tenure` so
-> existing `dotnet tool` installs keep working.
+> The repository is `Sifr-Dev/Vestige`. The assembly, tool command and NuGet
+> package ID are still `Tenure` / `tenure` so existing `dotnet tool` installs
+> keep working.
 
 ## What it is
 
@@ -58,8 +58,8 @@ Requires the .NET 10 SDK (`global.json` pins `10.0.100` with
 `latestFeature`). Dependencies are restored from the pinned package sources.
 
 ```sh
-git clone https://github.com/Sifr-Dev/tenure.git
-cd tenure
+git clone https://github.com/Sifr-Dev/Vestige.git
+cd Vestige
 dotnet test tests/Tenure.Tests/Tenure.Tests.csproj
 
 dotnet run --project src/Tenure -- \
@@ -156,4 +156,9 @@ presented as performance claims.
 
 ## License
 
-No licence file is present in this repository, so no reuse licence is granted.
+**No licence is granted.** This repository has no `LICENSE` file and no other
+statement — metadata, badge, release note or package manifest — grants reuse
+rights. All rights are reserved by the copyright holder: copying, modifying,
+redistributing or sublicensing this code needs written permission. In
+particular, this project is not MIT-licensed even if a directory listing,
+scanner or aggregator shows it as such.
