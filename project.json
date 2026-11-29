@@ -1,7 +1,7 @@
 {
   "name": "Vestige",
   "displayName": "Vestige",
-  "repo": "tenure",
+  "repo": "Vestige",
   "description": ".NET heap-retention diagnostics and CI budget gates on Linux",
   "summary": "Captures EventPipe heap snapshots, compares retained bytes by type, root kind and ownership path, and exits nonzero when a configured retention budget is exceeded.",
   "stack": [
