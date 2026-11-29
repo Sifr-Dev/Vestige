@@ -6,9 +6,8 @@
 [![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#limitations)
 [![CI](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml)
 
-> The repository is `Sifr-Dev/Vestige`. The assembly, tool command and NuGet
-> package ID are still `Tenure` / `tenure` so existing `dotnet tool` installs
-> keep working.
+> The repository is `Sifr-Dev/Vestige`. The assembly, NuGet package ID and tool
+> command are `Vestige` / `vestige`; no former names are retained.
 
 ## What it is
 
@@ -22,35 +21,35 @@ does not replace `dotnet-gcdump` or a heap viewer.
 ## Current capabilities
 
 - **Versioned snapshot capture over a real EventPipe session**, with bounded
-  duration and cancellation. Proof: `src/Tenure/HeapCapture.cs`,
-  `tests/Tenure.Tests/CaptureIntegrationTests.cs`
+  duration and cancellation. Proof: `src/Vestige/HeapCapture.cs`,
+  `tests/Vestige.Tests/CaptureIntegrationTests.cs`
   (`RealEventPipeCaptureProducesAUsableSnapshot`).
 - **Version-1 type comparison** of positive retained-byte deltas, deterministic
   ordering, allowlisting and a strict "greater than" budget gate.
-  Proof: `src/Tenure/DiffReport.cs`,
-  `tests/Tenure.Tests/DiffReportTests.cs::ReportsPositiveDeltasInStableOrder`,
+  Proof: `src/Vestige/DiffReport.cs`,
+  `tests/Vestige.Tests/DiffReportTests.cs::ReportsPositiveDeltasInStableOrder`,
   `::BudgetIsStrictlyGreaterThanTheConfiguredLimit`.
 - **Root-reachable and exclusive dominator retention by root kind** (version-2
   snapshots), with `--by-root-kind` and `--fail-over-root-kind`. A version-1
   snapshot exits 2 instead of reporting a false zero delta.
-  Proof: `src/Tenure/RetentionGraph.cs`, `src/Tenure/RootKinds.cs`,
-  `tests/Tenure.Tests/RetentionGraphTests.cs`,
-  `tests/Tenure.Tests/DiffReportTests.cs`
+  Proof: `src/Vestige/RetentionGraph.cs`, `src/Vestige/RootKinds.cs`,
+  `tests/Vestige.Tests/RetentionGraphTests.cs`,
+  `tests/Vestige.Tests/DiffReportTests.cs`
   (`RootKindComparisonRequiresTwoRootAnalyzedSnapshots`).
 - **Ownership evidence** (version-3 snapshots): retention split by root kind and
   retained type, with a deterministic shortest observed chain of type names.
   `--by-ownership` and `--fail-over-ownership` gate on it.
-  Proof: `src/Tenure/HeapGraphBuilder.cs`,
-  `tests/Tenure.Tests/OwnershipRetentionTests.cs`.
+  Proof: `src/Vestige/HeapGraphBuilder.cs`,
+  `tests/Vestige.Tests/OwnershipRetentionTests.cs`.
 - **Strict snapshot validation** that rejects duplicate types, negative values,
   unsupported versions, inconsistent ownership totals and impossible depths
   instead of repairing them.
-  Proof: `tests/Tenure.Tests/DiffReportTests.cs::MalformedSnapshotsAreRejected`,
-  `tests/Tenure.Tests/OwnershipRetentionTests.cs`.
+  Proof: `tests/Vestige.Tests/DiffReportTests.cs::MalformedSnapshotsAreRejected`,
+  `tests/Vestige.Tests/OwnershipRetentionTests.cs`.
 - **Packaged .NET tool** whose installed command exposes the gates; CI installs
   the packed tool and runs a failing and a passing budget check.
   Proof: `.github/workflows/ci.yml` (`package` job),
-  `src/Tenure/Tenure.csproj`.
+  `src/Vestige/Vestige.csproj`.
 
 ## Quick start
 
@@ -60,21 +59,21 @@ Requires the .NET 10 SDK (`global.json` pins `10.0.100` with
 ```sh
 git clone https://github.com/Sifr-Dev/Vestige.git
 cd Vestige
-dotnet test tests/Tenure.Tests/Tenure.Tests.csproj
+dotnet test tests/Vestige.Tests/Vestige.Tests.csproj
 
-dotnet run --project src/Tenure -- \
+dotnet run --project src/Vestige -- \
   diff baseline.json candidate.json --fail-over 1048576
 
-dotnet run --project src/Tenure -- \
+dotnet run --project src/Vestige -- \
   diff baseline.json candidate.json --by-root-kind --fail-over-root-kind 262144
 
-dotnet run --project src/Tenure -- \
+dotnet run --project src/Vestige -- \
   diff baseline.json candidate.json --by-ownership --fail-over-ownership 262144
 
-dotnet run --project src/Tenure -- \
+dotnet run --project src/Vestige -- \
   capture --pid <process-id> --output snapshot.json --duration 2000 --root-analysis
 
-dotnet run --project src/Tenure -- \
+dotnet run --project src/Vestige -- \
   capture --pid <process-id> --output snapshot.json --duration 2000 --ownership-paths
 ```
 
@@ -89,13 +88,20 @@ the budget. `--allow <type>` excludes a type from comparison.
 
 ## Verification
 
-Executed on 2026-11-28 on Linux x86-64 with .NET SDK 10.0.114:
+Executed on 2026-11-29 on Linux x86-64 with .NET SDK 10.0.114:
 
 ```sh
-dotnet test tests/Tenure.Tests/Tenure.Tests.csproj
+dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
+dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
+dotnet build src/Vestige/Vestige.csproj --no-restore -c Release
+dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts
+dotnet tool install Vestige --version 0.2.0 --add-source ./artifacts
+dotnet vestige --help
 ```
 
-Observed: **47 tests passed, 0 failed, 0 skipped** (11 s). The suite includes
+Observed: **47 tests passed, 0 failed, 0 skipped** (11 s), a clean Release
+build, and a `Vestige.0.2.0.nupkg` tool package that installs and exposes the
+`vestige` command. The suite includes
 real EventPipe captures of the bounded `samples/AllocationWorkload` fixture,
 version-1/2/3 round trips, root-kind and ownership gates, malformed-document
 rejection and determinism checks.
@@ -106,7 +112,7 @@ verifies that `--by-root-kind` fails above budget and passes below it.
 ## Architecture
 
 ```text
-src/Tenure
+src/Vestige
   Program.cs             CLI parsing and command dispatch
   HeapCapture.cs         EventPipe session and snapshot collection
   HeapGraphBuilder.cs    object graph, references and ownership paths
@@ -115,7 +121,7 @@ src/Tenure
   HeapSnapshot.cs        versioned snapshot model and validation
   DiffReport.cs          type, root-kind and ownership comparisons
   ReportFormat.cs        human and signed output rendering
-tests/Tenure.Tests       unit, validation and live-capture integration suites
+tests/Vestige.Tests        unit, validation and live-capture integration suites
 samples/AllocationWorkload  bounded fixture used by capture tests
 ```
 

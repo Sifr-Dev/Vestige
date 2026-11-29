@@ -181,7 +181,7 @@
           "xunit.v3.runner.common": "[3.2.2]"
         }
       },
-      "tenure": {
+      "vestige": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Diagnostics.NETCore.Client": "[0.2.750501, )",

@@ -16,9 +16,9 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore tests/Tenure.Tests/Tenure.Tests.csproj --locked-mode
-      - run: dotnet test tests/Tenure.Tests/Tenure.Tests.csproj --no-restore --nologo
-      - run: dotnet build src/Tenure/Tenure.csproj --no-restore -c Release
+      - run: dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
+      - run: dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
+      - run: dotnet build src/Vestige/Vestige.csproj --no-restore -c Release
 
   package:
     runs-on: ubuntu-24.04
@@ -27,50 +27,50 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore src/Tenure/Tenure.csproj --locked-mode
+      - run: dotnet restore src/Vestige/Vestige.csproj --locked-mode
       - name: Pack
-        run: dotnet pack src/Tenure/Tenure.csproj --no-restore -c Release -o artifacts --nologo
+        run: dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts --nologo
       - name: Verify the package is a tool that installs and gates
         run: |
           set -euo pipefail
-          package=$(find artifacts -name 'Tenure.*.nupkg' | head -1)
+          package=$(find artifacts -name 'Vestige.*.nupkg' | head -1)
           test -n "$package"
-          version=$(python3 -c "import re,sys;print(re.search(r'<Version>([^<]+)</Version>', open('src/Tenure/Tenure.csproj').read()).group(1))")
-          case "$package" in *"Tenure.$version.nupkg") ;; *) echo "package version does not match csproj $version" >&2; exit 1 ;; esac
+          version=$(python3 -c "import re,sys;print(re.search(r'<Version>([^<]+)</Version>', open('src/Vestige/Vestige.csproj').read()).group(1))")
+          case "$package" in *"Vestige.$version.nupkg") ;; *) echo "package version does not match csproj $version" >&2; exit 1 ;; esac
           python3 - "$package" <<'PY'
           import sys, zipfile
           names = zipfile.ZipFile(sys.argv[1]).namelist()
           assert "README.md" in names, "package must embed the readme"
           assert any(n.endswith("DotnetToolSettings.xml") for n in names), "package must be a dotnet tool"
-          assert any(n.endswith("/tenure.dll") for n in names), "package must contain the tenure assembly"
+          assert any(n.endswith("/vestige.dll") for n in names), "package must contain the vestige assembly"
           PY
           work=$(mktemp -d)
           cd "$work"
           dotnet new tool-manifest >/dev/null
-          dotnet tool install Tenure --version "$version" --add-source "$OLDPWD/artifacts" --ignore-failed-sources
-          dotnet tenure --help | grep -q -- '--by-root-kind'
-          dotnet tenure --help | grep -q -- '--by-ownership'
+          dotnet tool install Vestige --version "$version" --add-source "$OLDPWD/artifacts" --ignore-failed-sources
+          dotnet vestige --help | grep -q -- '--by-root-kind'
+          dotnet vestige --help | grep -q -- '--by-ownership'
           printf '{"version":2,"types":[{"name":"A","retainedBytes":10,"objectCount":1}],"rootKindRetention":[{"kind":2,"retainedBytes":100,"objectCount":1}]}' > baseline.json
           printf '{"version":2,"types":[{"name":"A","retainedBytes":60,"objectCount":3}],"rootKindRetention":[{"kind":2,"retainedBytes":500,"objectCount":5}]}' > candidate.json
-          if dotnet tenure diff baseline.json candidate.json --by-root-kind --fail-over-root-kind 100; then
+          if dotnet vestige diff baseline.json candidate.json --by-root-kind --fail-over-root-kind 100; then
             echo "expected the root-kind gate to fail" >&2
             exit 1
           fi
-          dotnet tenure diff baseline.json candidate.json --by-root-kind --fail-over-root-kind 400
+          dotnet vestige diff baseline.json candidate.json --by-root-kind --fail-over-root-kind 400
           printf '{"version":1,"types":[]}' > legacy.json
-          if dotnet tenure diff legacy.json baseline.json --by-root-kind; then
+          if dotnet vestige diff legacy.json baseline.json --by-root-kind; then
             echo "expected --by-root-kind to refuse a version-1 snapshot" >&2
             exit 1
           fi
           printf '{"version":3,"types":[{"name":"A","retainedBytes":10,"objectCount":1}],"rootKindRetention":[{"kind":2,"retainedBytes":100,"objectCount":1}],"ownershipRetention":[{"kind":2,"type":"A","retainedBytes":100,"objectCount":1,"rootCount":1,"evidence":{"path":["Handle","A"],"depth":0,"truncated":false}}]}' > owned.json
           printf '{"version":3,"types":[{"name":"A","retainedBytes":60,"objectCount":3}],"rootKindRetention":[{"kind":2,"retainedBytes":900,"objectCount":5}],"ownershipRetention":[{"kind":2,"type":"A","retainedBytes":900,"objectCount":5,"rootCount":2,"evidence":{"path":["Handle","A"],"depth":0,"truncated":false}}]}' > owned-bigger.json
-          if dotnet tenure diff owned.json owned-bigger.json --by-ownership --fail-over-ownership 100; then
+          if dotnet vestige diff owned.json owned-bigger.json --by-ownership --fail-over-ownership 100; then
             echo "expected the ownership gate to fail" >&2
             exit 1
           fi
-          output=$(dotnet tenure diff owned.json owned-bigger.json --by-ownership)
+          output=$(dotnet vestige diff owned.json owned-bigger.json --by-ownership)
           case "$output" in *"Handle -> A"*) ;; *) echo "ownership evidence missing from the report" >&2; exit 1 ;; esac
-          if dotnet tenure diff baseline.json owned-bigger.json --by-ownership; then
+          if dotnet vestige diff baseline.json owned-bigger.json --by-ownership; then
             echo "expected --by-ownership to refuse a version-2 snapshot" >&2
             exit 1
           fi

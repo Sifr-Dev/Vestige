@@ -1,4 +1,4 @@
-namespace Tenure;
+namespace Vestige;
 
 public static class RootKinds
 {

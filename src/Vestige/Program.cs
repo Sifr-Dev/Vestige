@@ -1,19 +1,19 @@
 using System.Text.Json;
-using Tenure;
+using Vestige;
 
 return await CommandLine.RunAsync(args);
 
 internal static class CommandLine
 {
     private const string DiffUsage =
-        "Usage: tenure diff <baseline.json> <candidate.json> [--fail-over <bytes>] [--allow <type>] [--by-root-kind [--fail-over-root-kind <bytes>]] [--by-ownership [--fail-over-ownership <bytes>]]";
+        "Usage: vestige diff <baseline.json> <candidate.json> [--fail-over <bytes>] [--allow <type>] [--by-root-kind [--fail-over-root-kind <bytes>]] [--by-ownership [--fail-over-ownership <bytes>]]";
 
     public static async Task<int> RunAsync(string[] args)
     {
         if (args.Length == 0 || args[0] is "-h" or "--help" or "help")
         {
             Console.WriteLine(DiffUsage);
-            Console.WriteLine("       tenure capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]");
+            Console.WriteLine("       vestige capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]");
             Console.WriteLine("Compare retained bytes and object counts by type. Exit 1 when the budget is exceeded.");
             Console.WriteLine("--by-ownership also reports which retained type grew under which root kind, with an observed ownership path.");
             return 0;
@@ -111,7 +111,7 @@ internal static class CommandLine
         }
         catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or ArgumentException)
         {
-            Console.Error.WriteLine($"tenure: {ex.Message}");
+            Console.Error.WriteLine($"vestige: {ex.Message}");
             return 2;
         }
     }
@@ -149,7 +149,7 @@ internal static class CommandLine
         }
         if (pid is null || string.IsNullOrEmpty(output))
         {
-            Console.Error.WriteLine("Expected: tenure capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]");
+            Console.Error.WriteLine("Expected: vestige capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]");
             return 2;
         }
         try
@@ -161,7 +161,7 @@ internal static class CommandLine
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException or OperationCanceledException or TimeoutException or AggregateException or Microsoft.Diagnostics.NETCore.Client.ServerNotAvailableException)
         {
-            Console.Error.WriteLine($"tenure: {ex.Message}");
+            Console.Error.WriteLine($"vestige: {ex.Message}");
             if (File.Exists(output)) File.Delete(output);
             return 2;
         }

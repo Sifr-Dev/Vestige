@@ -1,4 +1,4 @@
-namespace Tenure;
+namespace Vestige;
 
 public sealed record TypeDelta(string Name, long BeforeBytes, long AfterBytes, long BeforeCount, long AfterCount)
 {

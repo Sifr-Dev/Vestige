@@ -1,7 +1,7 @@
 using System.Text;
 using Xunit;
 
-namespace Tenure.Tests;
+namespace Vestige.Tests;
 
 public sealed class OwnershipRetentionTests
 {

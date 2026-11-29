@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Xunit;
 
-namespace Tenure.Tests;
+namespace Vestige.Tests;
 
 public sealed class CaptureIntegrationTests
 {
@@ -55,7 +55,7 @@ public sealed class CaptureIntegrationTests
     public async Task RealEventPipeCaptureProducesAUsableSnapshot()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var output = Path.Combine(Path.GetTempPath(), $"tenure-test-{Guid.NewGuid():N}.json");
+        var output = Path.Combine(Path.GetTempPath(), $"vestige-test-{Guid.NewGuid():N}.json");
         var child = await StartWorkloadAsync(Workspace, cancellationToken);
         if (child is null) return;
         try
@@ -87,8 +87,8 @@ public sealed class CaptureIntegrationTests
     public async Task RealCaptureWithRootAnalysisIsStableAndWritesVersionTwoRetention()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var first = Path.Combine(Path.GetTempPath(), $"tenure-root-a-{Guid.NewGuid():N}.json");
-        var second = Path.Combine(Path.GetTempPath(), $"tenure-root-b-{Guid.NewGuid():N}.json");
+        var first = Path.Combine(Path.GetTempPath(), $"vestige-root-a-{Guid.NewGuid():N}.json");
+        var second = Path.Combine(Path.GetTempPath(), $"vestige-root-b-{Guid.NewGuid():N}.json");
         var child = await StartWorkloadAsync(Workspace, cancellationToken);
         if (child is null) return;
         try
@@ -130,8 +130,8 @@ public sealed class CaptureIntegrationTests
     public async Task RealCaptureWithOwnershipPathsWritesVersionThreeEvidenceAndDiffsIt()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var first = Path.Combine(Path.GetTempPath(), $"tenure-own-a-{Guid.NewGuid():N}.json");
-        var second = Path.Combine(Path.GetTempPath(), $"tenure-own-b-{Guid.NewGuid():N}.json");
+        var first = Path.Combine(Path.GetTempPath(), $"vestige-own-a-{Guid.NewGuid():N}.json");
+        var second = Path.Combine(Path.GetTempPath(), $"vestige-own-b-{Guid.NewGuid():N}.json");
         var child = await StartWorkloadAsync(Workspace, cancellationToken);
         if (child is null) return;
         try

@@ -1,6 +1,6 @@
 using Microsoft.Diagnostics.Tracing.Parsers;
 
-namespace Tenure;
+namespace Vestige;
 
 public sealed class HeapGraphBuilder
 {

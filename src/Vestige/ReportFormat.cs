@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Tenure;
+namespace Vestige;
 
 /// <summary>
 /// Formatting for the human-readable reports. Kept separate from the command line so the exact
