@@ -131,7 +131,7 @@ dotnet run --project src/Vestige -- \
 
 ## مرجع الأوامر والواجهة
 
-```
+```text
 Usage: vestige diff <baseline.json> <candidate.json> [--fail-over <bytes>] [--allow <type>] [--by-root-kind [--fail-over-root-kind <bytes>]] [--by-ownership [--fail-over-ownership <bytes>]]
        vestige capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]
 ```
