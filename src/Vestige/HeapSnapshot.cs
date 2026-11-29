@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Tenure;
+namespace Vestige;
 
 public sealed record HeapType(string Name, long RetainedBytes, long ObjectCount)
 {

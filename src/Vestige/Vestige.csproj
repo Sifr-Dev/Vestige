@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>tenure</AssemblyName>
-    <RootNamespace>Tenure</RootNamespace>
+    <AssemblyName>vestige</AssemblyName>
+    <RootNamespace>Vestige</RootNamespace>
     <Version>0.2.0</Version>
     <Description>Heap-retention regression checks for .NET applications on Linux.</Description>
     <PackAsTool>true</PackAsTool>
-    <ToolCommandName>tenure</ToolCommandName>
-    <PackageId>Tenure</PackageId>
+    <ToolCommandName>vestige</ToolCommandName>
+    <PackageId>Vestige</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
