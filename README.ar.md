@@ -1,10 +1,6 @@
 <div dir="rtl" align="right">
 
-<p align="center"><img src="assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
-
 # Vestige
-
-**تشخيص انحدارات الاحتفاظ بالذاكرة (heap) وبوّابات ميزانية في CI لتطبيقات .NET على Linux.**
 
 [English](README.md) | **العربية**
 
@@ -12,8 +8,13 @@
 [![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#القيود)
 [![CI](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml)
 
-> المستودع هو `Sifr-Dev/Vestige`. التجميعة (assembly) ومعرّف حزمة NuGet وأمر
-> الأداة هي `Vestige` / `vestige`؛ ولا تُحفظ أي أسماء سابقة.
+أداة سطر أوامر لـ .NET تكشف تراجعات احتفاظ الذاكرة في الكومة (heap). تلتقط لقطات
+للكومة من عملية قيد التشغيل (عبر EventPipe)، وتقارن البايتات المحتفَظ بها حسب
+النوع بين لقطتين، وتنتهي برمز غير صفري عند تجاوز ميزانية حددتَها. ومع مسارات نوع
+الجذر والملكية يستطيع CI أن يقول أي جذر وأي نوع نما، لا أن الذاكرة ارتفعت فقط.
+تكمّل `dotnet-gcdump` ولا تحل محله.
+
+لنظام Linux x86_64 فقط. يتطلب .NET 10 SDK.
 
 ## نظرة عامة
 
@@ -21,36 +22,22 @@ Vestige أداة .NET CLI تلتقط لقطات (snapshots) للذاكرة عب�
 البايتات المحتجزة وعدد الكائنات حسب النوع بين لقطتين، وتخرج بقيمة غير صفرية
 عند تجاوز ميزانية مُعدّة. تضيف الأداة الاحتفاظ حسب نوع الجذر (root kind)
 ومسار الملكية (ownership path)، حتى تستطيع بوّابة CI أن تقول أي جذر وأي نوع
-نما، لا مجرد أن إجمالي البايتات زاد. هي مكمّلة لأدوات جمع الذاكرة؛ ولا تُغني عن
-`dotnet-gcdump` أو عارض heap.
+نما، لا مجرد أن إجمالي البايتات زاد.
 
 ## الإمكانات الحالية
 
 - **التقاط لقطات مُصدَّرة بإصدار عبر جلسة EventPipe حقيقية**، بمدة محدودة
-  وإمكانية إلغاء. الإثبات: `src/Vestige/HeapCapture.cs`،
-  `tests/Vestige.Tests/CaptureIntegrationTests.cs`
-  (`RealEventPipeCaptureProducesAUsableSnapshot`).
+  وإمكانية إلغاء.
 - **مقارنة الأنواع بالإصدار 1** للفروقات الموجبة في البايتات المحتجزة، مع
   ترتيب حتمي وقائمة سماح وبوّابة ميزانية صارمة "أكبر من".
-  الإثبات: `src/Vestige/DiffReport.cs`،
-  `tests/Vestige.Tests/DiffReportTests.cs::ReportsPositiveDeltasInStableOrder`،
-  `::BudgetIsStrictlyGreaterThanTheConfiguredLimit`.
 - **الاحتفاظ بالوصول من الجذور والحصرية عبر المهيمن (dominator) حسب نوع الجذر**
   (لقطات الإصدار 2)، مع `--by-root-kind` و`--fail-over-root-kind`. لقطة
   بالإصدار 1 تخرج بالقيمة 2 بدل الإبلاغ عن فرق صفري كاذب.
-  الإثبات: `src/Vestige/RetentionGraph.cs`، `src/Vestige/RootKinds.cs`،
-  `tests/Vestige.Tests/RetentionGraphTests.cs`،
-  `tests/Vestige.Tests/DiffReportTests.cs`
-  (`RootKindComparisonRequiresTwoRootAnalyzedSnapshots`).
 - **دليل الملكية** (لقطات الإصدار 3): الاحتفاظ مقسّم حسب نوع الجذر والنوع
   المحتجز، مع سلسلة حتمية لأقصر مسار مرصود من أسماء الأنواع. البوّابتان
   `--by-ownership` و`--fail-over-ownership` تتحكمان به.
-  الإثبات: `src/Vestige/HeapGraphBuilder.cs`،
-  `tests/Vestige.Tests/OwnershipRetentionTests.cs`.
 - **تحقق صارم من اللقطات** يرفض الأنواع المكرّرة والقيم السالبة والإصدارات غير
   المدعومة وإجماليات الملكية غير المتسقة والأعماق المستحيلة بدل إصلاحها.
-  الإثبات: `tests/Vestige.Tests/DiffReportTests.cs::MalformedSnapshotsAreRejected`،
-  `tests/Vestige.Tests/OwnershipRetentionTests.cs`.
 - **أداة .NET مُحزَّمة** يعرض أمرها المثبّت البوّابات؛ يثبّت CI الأداة المحزّمة
   ويشغّل فحص ميزانية فاشلًا وآخر ناجحًا.
   الإثبات: `.github/workflows/ci.yml` (وظيفة `package`)،
@@ -211,8 +198,6 @@ samples/AllocationWorkload  bounded fixture used by capture tests
 
 ## التحقق
 
-نُفِّذت الأوامر التالية في 2026-11-29 على Linux x86-64 مع .NET SDK 10.0.114:
-
 ```sh
 dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
 dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
@@ -222,8 +207,8 @@ dotnet tool install Vestige --version 0.2.0 --add-source ./artifacts
 dotnet vestige --help
 ```
 
-النتيجة المرصودة: **نجاح 47 اختبارًا، 0 فشل، 0 تخطٍّ** (11 ثانية)، وبناء
-Release نظيف، وحزمة أداة `Vestige.0.2.0.nupkg` تُثبَّت وتعرض الأمر `vestige`.
+**نجاح 47 اختبارًا، 0 فشل، 0 تخطٍّ** (11 ثانية)، وبناء Release نظيف، وحزمة
+أداة `Vestige.0.2.0.nupkg` تُثبَّت وتعرض الأمر `vestige`.
 تشمل الحزمة الاختبارية التقاطات EventPipe حقيقية للحمل المحدود
 `samples/AllocationWorkload`، ودورات ذهاب وإياب للإصدارات 1/2/3، وبوّابات نوع
 الجذر والملكية، ورفض المستندات المشوّهة، وفحوص الحتمية.
@@ -252,7 +237,7 @@ Release نظيف، وحزمة أداة `Vestige.0.2.0.nupkg` تُثبَّت وت
 ## القياسات
 
 لا توجد قياسات أداء منشورة. قياسات الحمل في الملاحظات السابقة كانت التقاطات
-مفردة لحمل اصطناعي، وليست قياسات مضبوطة، ولا تُقدَّم كادعاءات أداء.
+مفردة لحمل اصطناعي، وليست قياسات مضبوطة.
 
 ## القيود
 
@@ -274,7 +259,7 @@ Release نظيف، وحزمة أداة `Vestige.0.2.0.nupkg` تُثبَّت وت
 - قد تحوي اللقطات أسماء أنواع حساسة؛ راجعها قبل النشر.
 - ليست بديلًا عن `dotnet-gcdump` أو `PerfView` أو عارض heap كامل.
 
-## خارطة الطريق (غير منفّذة)
+## ما لا يفعله
 
 - تحزيم NativeAOT يتجاوز RID الموثّق `linux-x64`.
 - إسناد الحجم العميق إضافةً إلى البايتات السطحية.
@@ -293,6 +278,6 @@ Release نظيف، وحزمة أداة `Vestige.0.2.0.nupkg` تُثبَّت وت
 
 ---
 
-[English README](README.md) · [Negative](https://github.com/Sifr-Dev)
+[English README](README.md)
 
 </div>
