@@ -1,8 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/Vestige/main/assets/negative-mark.svg" alt="Negative" width="72" height="72"></p>
-
 # Vestige
-
-**Heap-retention regression diagnostics and CI budget gates for .NET on Linux.**
 
 **English** | [العربية](README.ar.md)
 
@@ -10,8 +6,14 @@
 [![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#limitations)
 [![CI](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml)
 
-> The repository is `Sifr-Dev/Vestige`. The assembly, NuGet package ID and tool
-> command are `Vestige` / `vestige`; no former names are retained.
+A .NET command line tool that finds heap-retention regressions. It captures heap
+snapshots from a running process (through EventPipe), compares retained bytes by
+type between two snapshots, and exits nonzero when a budget you set is exceeded.
+With root-kind and ownership paths, a CI job can say which root and which type
+grew, not only that memory went up. It complements `dotnet-gcdump`, it does not
+replace it.
+
+Linux x86_64 only. Requires the .NET 10 SDK.
 
 ## What it is
 
@@ -19,50 +21,39 @@ Vestige is a .NET CLI that captures heap snapshots through EventPipe, compares
 retained bytes and object counts by type between two snapshots, and exits
 nonzero when a configured budget is exceeded. It adds root-kind and
 ownership-path retention so a CI gate can say which root and which type grew,
-not only that total bytes increased. It complements heap-collection tooling; it
-does not replace `dotnet-gcdump` or a heap viewer.
+not only that total bytes increased.
 
 ## Current capabilities
 
 - **Versioned snapshot capture over a real EventPipe session**, with bounded
-  duration and cancellation. Proof: `src/Vestige/HeapCapture.cs`,
-  `tests/Vestige.Tests/CaptureIntegrationTests.cs`
-  (`RealEventPipeCaptureProducesAUsableSnapshot`).
+  duration and cancellation.
 - **Version-1 type comparison** of positive retained-byte deltas, deterministic
   ordering, allowlisting and a strict "greater than" budget gate.
-  Proof: `src/Vestige/DiffReport.cs`,
-  `tests/Vestige.Tests/DiffReportTests.cs::ReportsPositiveDeltasInStableOrder`,
-  `::BudgetIsStrictlyGreaterThanTheConfiguredLimit`.
 - **Root-reachable and exclusive dominator retention by root kind** (version-2
   snapshots), with `--by-root-kind` and `--fail-over-root-kind`. A version-1
   snapshot exits 2 instead of reporting a false zero delta.
-  Proof: `src/Vestige/RetentionGraph.cs`, `src/Vestige/RootKinds.cs`,
-  `tests/Vestige.Tests/RetentionGraphTests.cs`,
-  `tests/Vestige.Tests/DiffReportTests.cs`
-  (`RootKindComparisonRequiresTwoRootAnalyzedSnapshots`).
 - **Ownership evidence** (version-3 snapshots): retention split by root kind and
   retained type, with a deterministic shortest observed chain of type names.
   `--by-ownership` and `--fail-over-ownership` gate on it.
-  Proof: `src/Vestige/HeapGraphBuilder.cs`,
-  `tests/Vestige.Tests/OwnershipRetentionTests.cs`.
 - **Strict snapshot validation** that rejects duplicate types, negative values,
   unsupported versions, inconsistent ownership totals and impossible depths
   instead of repairing them.
-  Proof: `tests/Vestige.Tests/DiffReportTests.cs::MalformedSnapshotsAreRejected`,
-  `tests/Vestige.Tests/OwnershipRetentionTests.cs`.
 - **Packaged .NET tool** whose installed command exposes the gates; CI installs
   the packed tool and runs a failing and a passing budget check.
-  Proof: `.github/workflows/ci.yml` (`package` job),
-  `src/Vestige/Vestige.csproj`.
 
-## Quick start
+## Install
 
-Requires the .NET 10 SDK (`global.json` pins `10.0.100` with
-`latestFeature`). Dependencies are restored from the pinned package sources.
+From source (the .NET 10 SDK is pinned by `global.json` at `10.0.100`):
 
 ```sh
 git clone https://github.com/Sifr-Dev/Vestige.git
 cd Vestige
+dotnet build src/Vestige/Vestige.csproj -c Release
+```
+
+## Quick start
+
+```sh
 dotnet test tests/Vestige.Tests/Vestige.Tests.csproj
 
 dotnet run --project src/Vestige -- \
@@ -92,8 +83,6 @@ the budget. `--allow <type>` excludes a type from comparison.
 
 ## Verification
 
-Executed on 2026-11-29 on Linux x86-64 with .NET SDK 10.0.114:
-
 ```sh
 dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
 dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
@@ -103,12 +92,11 @@ dotnet tool install Vestige --version 0.2.0 --add-source ./artifacts
 dotnet vestige --help
 ```
 
-Observed: **47 tests passed, 0 failed, 0 skipped** (11 s), a clean Release
-build, and a `Vestige.0.2.0.nupkg` tool package that installs and exposes the
-`vestige` command. The suite includes
-real EventPipe captures of the bounded `samples/AllocationWorkload` fixture,
-version-1/2/3 round trips, root-kind and ownership gates, malformed-document
-rejection and determinism checks.
+**47 tests passed, 0 failed, 0 skipped** (11 s), a clean Release build, and a
+`Vestige.0.2.0.nupkg` tool package that installs and exposes the `vestige`
+command. The suite includes real EventPipe captures of the bounded
+`samples/AllocationWorkload` fixture, version-1/2/3 round trips, root-kind and
+ownership gates, malformed-document rejection and determinism checks.
 
 CI additionally packs the tool, installs it from the local package source, and
 verifies that `--by-root-kind` fails above budget and passes below it.
@@ -132,8 +120,7 @@ samples/AllocationWorkload  bounded fixture used by capture tests
 ## Benchmarks
 
 No benchmark is published. The fixture measurements in earlier notes were
-single captures of a synthetic workload, not controlled benchmarks, and are not
-presented as performance claims.
+single captures of a synthetic workload, not controlled benchmarks.
 
 ## Limitations
 
@@ -156,7 +143,7 @@ presented as performance claims.
 - Dumps can contain sensitive type names; review before publishing.
 - Not a substitute for `dotnet-gcdump`, `PerfView` or a full heap viewer.
 
-## Roadmap (NOT IMPLEMENTED)
+## What it does not do
 
 - NativeAOT packaging beyond the documented `linux-x64` RID.
 - Deep-size attribution in addition to shallow bytes.
