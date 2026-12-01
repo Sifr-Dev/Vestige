@@ -4,11 +4,17 @@
     <AssemblyName>vestige</AssemblyName>
     <RootNamespace>Vestige</RootNamespace>
     <Version>0.2.0</Version>
-    <Description>Heap-retention regression checks for .NET applications on Linux.</Description>
+    <Description>.NET GC retention diagnostics for Linux.</Description>
+    <Authors>Mohamed Salahy</Authors>
+    <Copyright>Copyright (c) 2026 Mohamed Salahy</Copyright>
+    <PackageProjectUrl>https://github.com/Sifr-Dev/Vestige</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Sifr-Dev/Vestige</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>dotnet;gc;memory;diagnostics;linux;performance</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>vestige</ToolCommandName>
     <PackageId>Vestige</PackageId>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
