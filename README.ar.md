@@ -57,7 +57,7 @@ dotnet build src/Vestige/Vestige.csproj -c Release
 
 ```sh
 dotnet pack src/Vestige/Vestige.csproj -c Release -o artifacts
-dotnet tool install Vestige --version 0.2.0 --add-source ./artifacts
+dotnet tool install vestige-cli --version 0.2.0 --add-source ./artifacts
 dotnet vestige --help
 ```
 
@@ -201,7 +201,7 @@ dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
 dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
 dotnet build src/Vestige/Vestige.csproj --no-restore -c Release
 dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts
-dotnet tool install Vestige --version 0.2.0 --add-source ./artifacts
+dotnet tool install vestige-cli --version 0.2.0 --add-source ./artifacts
 dotnet vestige --help
 ```
 

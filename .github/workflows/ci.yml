@@ -33,10 +33,10 @@ jobs:
       - name: Verify the package is a tool that installs and gates
         run: |
           set -euo pipefail
-          package=$(find artifacts -name 'Vestige.*.nupkg' | head -1)
+          package=$(find artifacts -name 'vestige-cli.*.nupkg' | head -1)
           test -n "$package"
           version=$(python3 -c "import re,sys;print(re.search(r'<Version>([^<]+)</Version>', open('src/Vestige/Vestige.csproj').read()).group(1))")
-          case "$package" in *"Vestige.$version.nupkg") ;; *) echo "package version does not match csproj $version" >&2; exit 1 ;; esac
+          case "$package" in *"vestige-cli.$version.nupkg") ;; *) echo "package version does not match csproj $version" >&2; exit 1 ;; esac
           python3 - "$package" <<'PY'
           import sys, zipfile
           names = zipfile.ZipFile(sys.argv[1]).namelist()
@@ -47,7 +47,7 @@ jobs:
           work=$(mktemp -d)
           cd "$work"
           dotnet new tool-manifest >/dev/null
-          dotnet tool install Vestige --version "$version" --add-source "$OLDPWD/artifacts" --ignore-failed-sources
+          dotnet tool install vestige-cli --version "$version" --add-source "$OLDPWD/artifacts" --ignore-failed-sources
           dotnet vestige --help | grep -q -- '--by-root-kind'
           dotnet vestige --help | grep -q -- '--by-ownership'
           printf '{"version":2,"types":[{"name":"A","retainedBytes":10,"objectCount":1}],"rootKindRetention":[{"kind":2,"retainedBytes":100,"objectCount":1}]}' > baseline.json
