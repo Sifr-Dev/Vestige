@@ -1,50 +1,43 @@
 <div dir="rtl" align="right">
 
+<p align="center"><img src="assets/mark.svg" width="96" alt="Sifr"></p>
+
 # Vestige
 
 [English](README.md) | **العربية**
 
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=1b1f27)](https://dotnet.microsoft.com/)
-[![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#القيود)
+[![Linux](https://img.shields.io/badge/LINUX-x86__64-58a6ff?style=for-the-badge&logo=linux&logoColor=0b0d10&labelColor=1b1f27)](#المنصة-والتشغيل)
 [![CI](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Vestige/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/LICENSE-MIT-c5d1d2?style=for-the-badge&labelColor=1b1f27)](LICENSE)
 
-أداة سطر أوامر لـ .NET تكشف تراجعات احتفاظ الذاكرة في الكومة (heap). تلتقط لقطات
-للكومة من عملية قيد التشغيل (عبر EventPipe)، وتقارن البايتات المحتفَظ بها حسب
-النوع بين لقطتين، وتنتهي برمز غير صفري عند تجاوز ميزانية حددتَها. ومع مسارات نوع
-الجذر والملكية يستطيع CI أن يقول أي جذر وأي نوع نما، لا أن الذاكرة ارتفعت فقط.
+Vestige أداة سطر أوامر لـ .NET تكشف تراجع الاحتفاظ بالذاكرة في الكومة المُدارة
+على لينكس. تتصل بعملية CoreCLR قيد التشغيل عبر EventPipe، وتلتقط لقطة للكومة،
+ثم تقارن لقطتين بالبايتات السطحية المحتفَظ بها وعدد الكائنات. تحدد أنت ميزانية،
+وعلى أساسها تنجح المقارنة أو تفشل. وعند فشل الميزانية يسمّي التقرير النوع الذي
+نما، ومع تحليل الجذور يذكر نوع الجذر وسلسلة ملكية مرصودة تصل إليه.
+
 تكمّل `dotnet-gcdump` ولا تحل محله.
 
-لنظام Linux x86_64 فقط. يتطلب .NET 10 SDK.
+## لمن هذه الأداة
 
-## نظرة عامة
+الأداة موجهة إلى مهندسي .NET الذين يحتاجون بوّابة ذاكرة قابلة للتكرار في CI، أو
+جوابًا سريعًا عن سؤال «أي نوع نما بين هذين التشغيلين؟» دون فتح عارض كومة كامل.
 
-Vestige أداة .NET CLI تلتقط لقطات (snapshots) للذاكرة عبر EventPipe، وتقارن
-البايتات المحتجزة وعدد الكائنات حسب النوع بين لقطتين، وتخرج بقيمة غير صفرية
-عند تجاوز ميزانية مُعدّة. تضيف الأداة الاحتفاظ حسب نوع الجذر (root kind)
-ومسار الملكية (ownership path)، حتى تستطيع بوّابة CI أن تقول أي جذر وأي نوع
-نما، لا مجرد أن إجمالي البايتات زاد.
+- فرق المنصات والخدمات التي تشغّل .NET 10 على لينكس وتريد أن يفشل البناء عندما
+  يتجاوز حمل معروف ميزانيته.
+- من يحقق في تسرّب مشتبه به ولديه لقطتان، ويحتاج النوع النامي ونوع جذره وبداية
+  مسار الملكية قبل اللجوء إلى محلل كومة كامل.
+- من يريد لقطة JSON نصية بمخطط موثّق بدل ملف ثنائي.
 
-## الإمكانات الحالية
+## المنصة والتشغيل
 
-- **التقاط لقطات مُصدَّرة بإصدار عبر جلسة EventPipe حقيقية**، بمدة محدودة
-  وإمكانية إلغاء.
-- **مقارنة الأنواع بالإصدار 1** للفروقات الموجبة في البايتات المحتجزة، مع
-  ترتيب حتمي وقائمة سماح وبوّابة ميزانية صارمة "أكبر من".
-- **الاحتفاظ بالوصول من الجذور والحصرية عبر المهيمن (dominator) حسب نوع الجذر**
-  (لقطات الإصدار 2)، مع `--by-root-kind` و`--fail-over-root-kind`. لقطة
-  بالإصدار 1 تخرج بالقيمة 2 بدل الإبلاغ عن فرق صفري كاذب.
-- **دليل الملكية** (لقطات الإصدار 3): الاحتفاظ مقسّم حسب نوع الجذر والنوع
-  المحتجز، مع سلسلة حتمية لأقصر مسار مرصود من أسماء الأنواع. البوّابتان
-  `--by-ownership` و`--fail-over-ownership` تتحكمان به.
-- **تحقق صارم من اللقطات** يرفض الأنواع المكرّرة والقيم السالبة والإصدارات غير
-  المدعومة وإجماليات الملكية غير المتسقة والأعماق المستحيلة بدل إصلاحها.
-- **أداة .NET مُحزَّمة** يعرض أمرها المثبّت البوّابات؛ يثبّت CI الأداة المحزّمة
-  ويشغّل فحص ميزانية فاشلًا وآخر ناجحًا.
+لينكس x86_64 مع عملية CoreCLR على .NET 10. تستهدف الأداة `net10.0`، ويثبّت
+`global.json` إصدار SDK عند `10.0.100` مع `latestFeature`. يعتمد الالتقاط على قناة
+IPC التشخيصية في CoreCLR، لذلك لا تُعد عملية NativeAOT أو عملية معطّلة التشخيص
+هدفًا للالتقاط. لا تدّعي الأداة دعم أنظمة أو معماريات أو أُطر تشغيل أخرى.
 
-## التثبيت والإعداد
-
-يتطلب .NET 10 SDK (يثبّت `global.json` الإصدار `10.0.100` مع
-`latestFeature`). تُستعاد التبعيات من مصادر الحزم المثبّتة.
+## التثبيت من المصدر
 
 ```sh
 git clone https://github.com/Sifr-Dev/Vestige.git
@@ -53,229 +46,164 @@ dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
 dotnet build src/Vestige/Vestige.csproj -c Release
 ```
 
-لتثبيت الأداة كأداة .NET عامة من الحزمة المحزّمة محليًا:
+شغّلها من مخرجات البناء:
+
+```sh
+./src/Vestige/bin/Release/net10.0/vestige --help
+```
+
+حزمة الأداة مُتحقَّق منها أيضًا. تُثبَّت في بيان أدوات محلي وتوفّر الأمر `vestige`:
 
 ```sh
 dotnet pack src/Vestige/Vestige.csproj -c Release -o artifacts
-dotnet tool install vestige-cli --version 0.2.0 --add-source ./artifacts
+dotnet new tool-manifest
+dotnet tool install vestige-cli --version 0.2.0 --add-source ./artifacts --ignore-failed-sources
 dotnet vestige --help
 ```
 
-`global.json` يثبّت SDK، و`Directory.Packages.props` يدير إصدارات الحزم
-مركزيًا، و`packages.lock.json` يثبّتها للاستعادة الحتمية.
+تضمّن الحزمة هذا الملف وترخيص MIT. الأداة غير منشورة على NuGet؛ مصدر الحزمة
+المحلي هو مسار التثبيت.
 
 ## البدء السريع
 
+يتضمن المستودع `samples/RetentionLeak`، وهو عملية تستطيع الاحتفاظ بعدد معروف من
+السجلات العريضة داخل مصفوفة مرتبطة بجذر ثابت. ابنِ المشروعين، والتقط أساسًا بلا
+سجلات، ثم مرشّحًا يحمل 65,536 سجلًا، وقارن.
+
 ```sh
-dotnet test tests/Vestige.Tests/Vestige.Tests.csproj
+dotnet build src/Vestige/Vestige.csproj -c Release
+dotnet build samples/RetentionLeak/RetentionLeak.csproj -c Release
 
-dotnet run --project src/Vestige -- \
-  diff baseline.json candidate.json --fail-over 1048576
+samples/RetentionLeak/bin/Release/net10.0/RetentionLeak --records 0 --hold 120 &
+baseline=$!
+sleep 1
+./src/Vestige/bin/Release/net10.0/vestige capture \
+  --pid "$baseline" --output baseline.json --duration 2000 --ownership-paths
+kill "$baseline"
 
-dotnet run --project src/Vestige -- \
-  diff baseline.json candidate.json --by-root-kind --fail-over-root-kind 262144
+samples/RetentionLeak/bin/Release/net10.0/RetentionLeak --records 65536 --hold 120 &
+candidate=$!
+sleep 1
+./src/Vestige/bin/Release/net10.0/vestige capture \
+  --pid "$candidate" --output candidate.json --duration 2000 --ownership-paths
+kill "$candidate"
 
-dotnet run --project src/Vestige -- \
-  diff baseline.json candidate.json --by-ownership --fail-over-ownership 262144
-
-dotnet run --project src/Vestige -- \
-  capture --pid <process-id> --output snapshot.json --duration 2000 --root-analysis
-
-dotnet run --project src/Vestige -- \
-  capture --pid <process-id> --output snapshot.json --duration 2000 --ownership-paths
+./src/Vestige/bin/Release/net10.0/vestige diff baseline.json candidate.json \
+  --by-ownership --fail-over 4194304
+echo "exit $?"
 ```
 
-`--root-analysis` يطبع الإجماليات القابلة للوصول والاحتفاظ الحصري حسب نوع
-الجذر وأكبر 20 جذرًا حصريًا ومسارات جذور حتمية إلى stderr، ويكتب لقطة بالإصدار
-2. أما `--ownership-paths` فيستلزم `--root-analysis` ويكتب لقطة بالإصدار 3
-تحوي سلسلة ملكية تمثيلية واحدة لكل مجموعة (نوع جذر، نوع محتجز).
-
-`--fail-over <bytes>` يخرج بالقيمة 1 فقط عندما يكون الإجمالي الموجب **أكبر من**
-الميزانية. و`--allow <type>` يستثني نوعًا من المقارنة.
-
-## الاستخدام
-
-### سير عمل نموذجي في CI
-
-1. التقط لقطة أساس (baseline) من تشغيل مرجعي للمهمة نفسها.
-2. التقط لقطة مرشّحة (candidate) من التشغيل الحالي.
-3. شغّل `vestige diff` مع الميزانية المناسبة، وافشل البناء عندما تتجاوزها.
-
-لأن التقاط العملية نفسها مرتين ليس عملية متطابقة (idempotent)، قارن تشغيلين
-منفصلين لنفس الحمل، لا عمليتين حيّتين في اللحظة نفسها.
-
-### القراءة والفهم
-
-- جدول الأنواع: `Type | Before bytes | After bytes | Delta bytes | Delta objects`.
-- جدول أنواع الجذور: `Root kind | Before bytes | …` مع دلالة `RootKinds`.
-- جدول الملكية: `Ownership | Root kind | Type | … | Evidence path`، ومسار
-  الدليل يُعرض بصيغة `Handle -> A`.
-
-الفروقات السلبية لا تُعد انحدارات، لكن إجمالي البايتات الموجب هو ما تحكم عليه
-بوّابة `--fail-over`.
-
-## مرجع الأوامر والواجهة
+يكتب `capture` تحليل الجذور إلى stderr ويكتب اللقطة إلى ملف الخرج. الحكم في
+`diff`. هنا تفشل ميزانية أربعة ميبيبايت بفارق 96 بايت:
 
 ```text
-Usage: vestige diff <baseline.json> <candidate.json> [--fail-over <bytes>] [--allow <type>] [--by-root-kind [--fail-over-root-kind <bytes>]] [--by-ownership [--fail-over-ownership <bytes>]]
-       vestige capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]
+Type | Before bytes | After bytes | Delta bytes | Delta objects
+RetentionLeak.RetainedRecord[] | 0 | 4194328 | +4194328 | +1
+System.TimeSpan | 0 | 72 | +72 | +3
+Retained-byte increase: 4194400; object-count increase: 4
+Ownership | Root kind | Type | Before bytes | After bytes | Delta bytes | Delta objects | Delta roots | Evidence path
+Ownership | Stack | RetentionLeak.RetainedRecord[] | 0 | 4194328 | +4194328 | +1 | +1 | depth 1 | Stack -> System.Object[] -> RetentionLeak.RetainedRecord[]
+Ownership | Stack | System.TimeSpan | 0 | 72 | +72 | +3 | +1 | depth 1 | Stack -> System.Object[] -> System.TimeSpan
+Exclusive ownership retention increase: 4194400; object-count increase: 4
+Retention budget exceeded: 4194400 > 4194304 bytes.
+exit=1
 ```
 
-| الأمر / الخيار | المعنى |
-| --- | --- |
-| `diff <baseline> <candidate>` | مقارنة لقطتين |
-| `--fail-over <bytes>` | الخروج بـ 1 عند تجاوز إجمالي البايتات الموجب للميزانية |
-| `--allow <type>` | استثناء نوع من المقارنة (قابل للتكرار) |
-| `--by-root-kind` | مقارنة الاحتفاظ الحصري حسب نوع الجذر (يتطلب الإصدار 2+) |
-| `--fail-over-root-kind <bytes>` | ميزانية نوع الجذر (يستلزم `--by-root-kind`) |
-| `--by-ownership` | مقارنة الملكية حسب (نوع الجذر، النوع) (يتطلب الإصدار 3) |
-| `--fail-over-ownership <bytes>` | ميزانية الملكية (يستلزم `--by-ownership`) |
-| `capture --pid <id> --output <file>` | التقاط لقطة من عملية حيّة |
-| `--duration <ms>` | مدة الالتقاط، 1 مللي ثانية إلى 5 دقائق، الافتراضي 1000 |
-| `--root-analysis` | تحليل الوصول والجذور، وكتابة الإصدار 2 |
-| `--ownership-paths` | مسارات الملكية، ويكتب الإصدار 3 (يستلزم تحليل الجذور) |
+ارفع الميزانية فوق الزيادة المقاسة فتمر المقارنة نفسها:
 
-رموز الخروج: `0` نجاح، `1` تجاوز ميزانية، `2` خطأ إدخال أو لقطة أو بيئة.
-
-### أنواع الجذور المثبّتة
-
-| القيمة | الاسم |
-| --- | --- |
-| 0 | `Stack` |
-| 1 | `Finalizer` |
-| 2 | `Handle` |
-| 3 | `Older` |
-| 4 | `SizedRef` |
-| 5 | `Overflow` |
-
-هذه القيم تحاكي `GCRootKind` في TraceEvent كي تبقى اللقطة مستقرة.
-
-### صيغة اللقطة
-
-تحوي اللقطة كائنًا واحدًا فيه `version` و`types`، وإضافةً اختيارية
-`rootKindRetention` (الإصدار 2+) و`ownershipRetention` (الإصدار 3). مثال
-بالإصدار 3:
-
-```json
-{
-  "version": 3,
-  "types": [{ "name": "A", "retainedBytes": 10, "objectCount": 1 }],
-  "rootKindRetention": [{ "kind": 2, "retainedBytes": 100, "objectCount": 1 }],
-  "ownershipRetention": [
-    {
-      "kind": 2,
-      "type": "A",
-      "retainedBytes": 100,
-      "objectCount": 1,
-      "rootCount": 1,
-      "evidence": { "path": ["Handle", "A"], "depth": 0, "truncated": false }
-    }
-  ]
-}
+```sh
+./src/Vestige/bin/Release/net10.0/vestige diff baseline.json candidate.json \
+  --by-ownership --fail-over 8388608
+echo "exit $?"
 ```
 
-حدود التحقق: الإصدارات المدعومة من 1 إلى 3، وبحد أقصى 1,000,000 نوع و250,000
-مجموعة ملكية، وطول اسم النوع 4096 حرفًا، و256 خطوة كحد أقصى لمسار الدليل،
-وملف إدخال بحد أقصى 256 MiB.
+```text
+Type | Before bytes | After bytes | Delta bytes | Delta objects
+RetentionLeak.RetainedRecord[] | 0 | 4194328 | +4194328 | +1
+System.TimeSpan | 0 | 72 | +72 | +3
+Retained-byte increase: 4194400; object-count increase: 4
+Ownership | Root kind | Type | Before bytes | After bytes | Delta bytes | Delta objects | Delta roots | Evidence path
+Ownership | Stack | RetentionLeak.RetainedRecord[] | 0 | 4194328 | +4194328 | +1 | +1 | depth 1 | Stack -> System.Object[] -> RetentionLeak.RetainedRecord[]
+Ownership | Stack | System.TimeSpan | 0 | 72 | +72 | +3 | +1 | depth 1 | Stack -> System.Object[] -> System.TimeSpan
+Exclusive ownership retention increase: 4194400; object-count increase: 4
+exit=0
+```
+
+صف `System.TimeSpan` ضجيج من إطار التشغيل في عمليتين منفصلتين. أما المصفوفة
+المسرّبة فهي الصف المقصود: النوع ونوع الجذر والسلسلة كلها مذكورة.
+
+## معنى المقارنة
+
+كل صف نوع يغطي نوعًا موجودًا في إحدى اللقطتين. `Before bytes` و`After bytes` هما
+مجموع الأحجام السطحية لكل الكائنات الحية من ذلك النوع. لا تُطبع إلا الفروقات
+الموجبة، مرتبة حسب فرق البايتات ثم الاسم. و`Retained-byte increase` هو مجموع تلك
+الفروقات الموجبة. النوع الذي انكمش لا يظهر ولا يعوّض نوعًا نما، لذلك الرقم المطبوع
+إجمالي تراجع لا صافي تغيّر في الكومة.
+
+يخرج `--fail-over N` بالرمز 1 فقط عندما يكون الإجمالي أكبر تمامًا من `N`.
+التساوي يمر. و`--allow <type>` يستثني نوعًا من الطرفين قبل المقارنة.
+
+جدول أنواع الجذور يطبّق القاعدة نفسها على الاحتفاظ الحصري بالمهيمن: البايتات
+السطحية التي يهيمن عليها حصريًا جذور من نوع واحد. الكائنات المشتركة بين جذور لا
+يهيمن عليها جذر واحد حصريًا تُستثنى، لذلك إجماليات أنواع الجذور حد أدنى.
+
+جدول الملكية يقسّم ذلك الاحتفاظ حسب نوع الجذر والنوع المحتفَظ به، ويضيف أقصر
+سلسلة ملكية مرصودة في اللقطة المرشّحة. السلسلة دليل من كائن تمثيلي واحد وليست
+إحصاء لكل المسارات. تتطلب `--by-ownership` لقطات بالإصدار 3، وتتطلب
+`--by-root-kind` لقطات بالإصدار 2 أو أحدث. أما لقطة الإصدار 1 فتخرج بالرمز 2 بدل
+الإبلاغ عن فرق صفري كاذب.
+
+اللقطة مُصدَّرة بإصدار. يكتب `capture` الإصدار 1 افتراضيًا، والإصدار 2 مع
+`--root-analysis`، والإصدار 3 مع `--ownership-paths`. وكل إصدار لاحق يحتفظ بحقول
+الإصدارات السابقة وبمعناها.
+
+رموز الخروج: `0` نجاح، `1` تجاوز ميزانية، `2` خطأ إدخال أو لقطة أو التقاط.
+
+## ما لا تفعله الأداة
+
+- لا تحلل التخصيصات. لا أحداث تخصيص ولا مواقع تخصيص ولا مكدسات استدعاء.
+- لا تقدّم نصائح لضبط جامع القمامة. فهي تقيس الاحتفاظ لا إعدادات GC.
+- لا تحسب الحجم العميق أو الانتقالي. البايتات سطحية.
+- لا تميّز الكائنات الفردية ولا تقارن العناوين بين لقطتين.
+- لا ترى الذاكرة الأصلية أو مكدسات الخيوط أو شيفرة JIT أو المقابض أو ما خارج
+  الكومة المُدارة.
+- لا تقرأ ملفات `.gcdump` ولا ترسم مخطط كومة.
+- لا تدعم أو تختبر ويندوز أو ماك أو ARM أو أهدافًا غير x86_64.
+- لا تلتقط عمليات NativeAOT أو العمليات المعطّلة التشخيص.
+- لا تنشئ لقطة الأساس تلقائيًا في CI. تلتقط الأساس والمرشّح وتمرر الملفين إلى
+  `diff`.
+
+## الحدود
+
+تفعيل `GCHeapSnapshot` يفرض جمع قمامة كاملًا من الجيل الثاني في العملية الهدف.
+يتناسب التوقف وحجم الأحداث مع الكومة الحية. الرسم محدود بـ 500,000 عقدة
+و2,000,000 حافة، والكومة الأكبر تفشل بدل إنتاج لقطة ناقصة. حد إدخال اللقطة
+256 MiB. والتقاط العملية الحية نفسها مرتين ليس عملية متطابقة؛ قارن تشغيلين لنفس
+الحمل.
+
+القائمة الكاملة، بما فيها متطلبات الصلاحيات وما يخفيه فرق الأنواع، في
+[docs/limits.md](docs/limits.md).
+
+## التوثيق
+
+- [البنية](docs/architecture.md): جلسة EventPipe، وصيغة اللقطة، وخوارزمية الفرق.
+- [التحقق](docs/verification.md): مجموعة الاختبارات، وأدلة العينة، وفحص الحزمة.
+- [الحدود](docs/limits.md): المنصات، والصلاحيات، وكلفة الالتقاط، وما لا يراه
+  التقرير.
 
 ## التحقق
 
-```sh
-dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
-dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
-dotnet build src/Vestige/Vestige.csproj --no-restore -c Release
-dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts
-dotnet tool install vestige-cli --version 0.2.0 --add-source ./artifacts
-dotnet vestige --help
-```
-
-**نجاح 47 اختبارًا، 0 فشل، 0 تخطٍّ** (11 ثانية)، وبناء Release نظيف، وحزمة
-أداة `Vestige.0.2.0.nupkg` تُثبَّت وتعرض الأمر `vestige`.
-تشمل الحزمة الاختبارية التقاطات EventPipe حقيقية للحمل المحدود
-`samples/AllocationWorkload`، ودورات ذهاب وإياب للإصدارات 1/2/3، وبوّابات نوع
-الجذر والملكية، ورفض المستندات المشوّهة، وفحوص الحتمية.
-
-إضافةً إلى ذلك، يحزّم CI الأداة ويثبّتها من مصدر الحزمة المحلي ويتحقق من أن
-`--by-root-kind` يفشل فوق الميزانية وينجح تحتها.
-
-## البنية والتنفيذ
-
-```text
-src/Vestige
-  Program.cs             CLI parsing and command dispatch
-  HeapCapture.cs         EventPipe session and snapshot collection
-  HeapGraphBuilder.cs    object graph, references and ownership paths
-  RetentionGraph.cs      reachability, dominators and exclusive retention
-  RootKinds.cs           pinned mapping to the TraceEvent GCRootKind enum
-  HeapSnapshot.cs        versioned snapshot model and validation
-  DiffReport.cs          type, root-kind and ownership comparisons
-  ReportFormat.cs        human and signed output rendering
-tests/Vestige.Tests        unit, validation and live-capture integration suites
-samples/AllocationWorkload  bounded fixture used by capture tests
-```
-
-## استكشاف الأخطاء وإصلاحها
-
-- **`--by-root-kind requires snapshots captured with --root-analysis`**: أعد
-  التقاط اللقطتين مع `--root-analysis` (أو `--ownership-paths`).
-- **`--by-ownership requires snapshots captured with --ownership-paths`**:
-  مقارنة الملكية تحتاج لقطتي إصدار 3. أعد الالتقاط مع `--ownership-paths`.
-- **`ServerNotAvailableException`**: العملية المستهدفة لا تشغّل تشخيصات .NET
-  القابلة للاتصال. تحقق من معرّف العملية ومن أن التطبيق يعمل، وأن متغيرات
-  التشخيص ليست معطّلة.
-- **`Capture duration must be between 1 ms and 5 minutes`**: عدّل `--duration`.
-- **`The snapshot exceeds the 256 MiB input limit`**: اللقطة أكبر من الحد
-  المقبول؛ قلّل الحمل المرصود أو قسّمه.
-- **فشل الاستعادة في وضع `--locked-mode`**: تغيّر ملف القفل أو الحزم؛ أعد
-  الاستعادة دون `--locked-mode` لتحديث `packages.lock.json`، وراجع الفرق قبل
-  الالتزام.
-- **اسم نوع مكرّر أو قيمة سالبة**: هذا رفض متعمّد، وليس خطأً في الأداة. أصلح
-  مصدر اللقطة بدل تعديل الملف يدويًا.
-
-## القياسات
-
-لا توجد قياسات أداء منشورة. قياسات الحمل في الملاحظات السابقة كانت التقاطات
-مفردة لحمل اصطناعي، وليست قياسات مضبوطة.
-
-## القيود
-
-- Linux فقط. توزيع NativeAOT يستهدف RID صريحًا هو `linux-x64` ويوثّق متطلب
-  glibc؛ ولا تُدَّعى RIDs أخرى.
-- جمع اللقطة قد يفرض جمعًا كاملًا للقمامة (full GC). ليست أداة تحليل أداء
-  إنتاجية بلا كلفة.
-- الاحتفاظ الحصري ومجموعات الملكية تستخدم بايتات الكائنات السطحية، لا الحجم
-  الانتقالي العميق.
-- إجماليات أنواع الجذور حد أدنى: الكائنات المشتركة عبر مراجع لا يهيمن عليها
-  جذر واحد حصريًا تُستثنى.
-- دليل الملكية يسجّل **سلسلة واحدة** مرصودة لكل مجموعة، تُختار كالأقصر ثم
-  الأصغر ترتيبيًا باسم النوع. هو خيط للبحث، لا إحصاء لكل المسارات.
-- السلسلة المسجّلة تتبع روابط الأب بالبحث بالعرض (breadth-first)، وليست
-  بالضرورة مسار المهيمن القانوني لدى جامع القمامة.
-- `--ownership-paths` يكلّف CPU أكثر من `--root-analysis`.
-- التقاط العملية الحيّة نفسها مرتين ليس متطابقًا؛ قارن تشغيلين منفصلين لنفس
-  الحمل لبوّابة انحدار.
-- قد تحوي اللقطات أسماء أنواع حساسة؛ راجعها قبل النشر.
-- ليست بديلًا عن `dotnet-gcdump` أو `PerfView` أو عارض heap كامل.
-
-## ما لا يفعله
-
-- تحزيم NativeAOT يتجاوز RID الموثّق `linux-x64`.
-- إسناد الحجم العميق إضافةً إلى البايتات السطحية.
-- أدلة ملكية متعددة المسارات وترتيب تحت الجذر.
-- التقاط أساس آلي في سير عمل CI.
-- خلفيات التقاط متعددة المنصات.
+يشغّل `dotnet test` سبعة وأربعين اختبارًا: صفر فشل، صفر تخطٍّ، في 11 ثانية على
+.NET SDK 10.0.114، لينكس x86_64. تشمل الحزمة اختبارات وحدات لخوارزميات المهيمن
+والملكية، والتحقق من اللقطات ودورات الإصدارات، وثلاثة التقاطات EventPipe حقيقية
+لـ `samples/AllocationWorkload`. بناء Release بلا تحذيرات ولا أخطاء. وحزمة
+`vestige-cli.0.2.0.nupkg` تُثبَّت في بيان أدوات محلي وتوفّر الأمر `vestige`.
+النص الكامل في [docs/verification.md](docs/verification.md).
 
 ## الترخيص
 
-**لا يُمنح أي ترخيص.** لا يحتوي هذا المستودع على ملف `LICENSE` ولا على أي بيان
-آخر يمنح حقوق إعادة الاستخدام، لا في البيانات الوصفية ولا في الشارة ولا في ملاحظة
-الإصدار ولا في بيان الحزمة. جميع الحقوق محفوظة لصاحب حقوق النشر: النسخ أو التعديل أو إعادة
-التوزيع أو الترخيص من الباطن لهذا الكود يتطلب إذنًا كتابيًا. على وجه الخصوص،
-هذا المشروع ليس مرخّصًا بـ MIT حتى لو أظهرته قائمة مجلدات أو ماسح أو مُجمّع
-على هذا النحو.
+MIT. راجع [LICENSE](LICENSE).
 
----
-
-[English README](README.md)
+حقوق النشر (c) 2026 Mohamed Salahy.
 
 </div>
