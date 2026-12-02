@@ -80,7 +80,7 @@ dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts --no
   Successfully created package '/home/sifr/.cache/vestige-tmp/artifacts/vestige-cli.0.2.0.nupkg'.
 ```
 
-The package is 5,570,998 bytes and contains the tool settings, the assembly, the
+The package is 5,571,016 bytes and contains the tool settings, the assembly, the
 README and the licence:
 
 ```text
