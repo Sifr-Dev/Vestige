@@ -1,6 +1,6 @@
 <div dir="rtl" align="right">
 
-<p align="center"><img src="assets/mark.svg" width="96" alt="Sifr"></p>
+<p align="center"><img src="assets/brand/product.svg" alt="Vestige" width="64" height="64"></p>
 
 # Vestige
 
@@ -199,6 +199,8 @@ exit=0
 لـ `samples/AllocationWorkload`. بناء Release بلا تحذيرات ولا أخطاء. وحزمة
 `vestige-cli.0.2.0.nupkg` تُثبَّت في بيان أدوات محلي وتوفّر الأمر `vestige`.
 النص الكامل في [docs/verification.md](docs/verification.md).
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/vestige/">Vestige</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## الترخيص
 

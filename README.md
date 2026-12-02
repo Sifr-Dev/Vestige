@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/mark.svg" width="96" alt="Sifr"></p>
+<p align="center"><img src="assets/brand/product.svg" alt="Vestige" width="64" height="64"></p>
 
 # Vestige
 
@@ -222,6 +222,8 @@ live EventPipe captures of `samples/AllocationWorkload`. A Release build reports
 0 warnings and 0 errors. The packed `vestige-cli.0.2.0.nupkg` installs into a
 local tool manifest and exposes `vestige`. The transcript for all of it is in
 [docs/verification.md](docs/verification.md).
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/vestige/">Vestige</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## License
 
