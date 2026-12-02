@@ -1,0 +1,132 @@
+name: Publish
+
+# NuGet trusted publishing. No long-lived API key is stored: the publish job
+# exchanges a GitHub OIDC token for a short-lived key with NuGet/login.
+#
+# Required repository secret:
+#   NUGET_USER  the nuget.org account username
+#
+# Required account state, configured on nuget.org before the first tag:
+#   A trusted publishing policy for the account with
+#     owner: Sifr-Dev
+#     repository: Vestige
+#     workflow: publish.yml
+#     environment: nuget
+#
+# The package id is `vestige-cli`. It is free on nuget.org, so the trusted
+# publishing policy can be attached to the project on the first tag.
+#
+# Building and publishing are separate jobs so the job holding `id-token: write`
+# never runs the pack.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish (vX.Y.Z)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    name: Test and pack
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the tag matches the package version
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          package="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("src/Vestige/Vestige.csproj").getroot().find(".//Version").text)')"
+          if [ "$version" != "$package" ]; then
+            echo "::error::tag $TAG does not match package version $package"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Restore the locked test graph
+        run: dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
+
+      - name: Test
+        run: dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
+
+      - name: Restore the locked tool graph
+        run: dotnet restore src/Vestige/Vestige.csproj --locked-mode
+
+      - name: Pack
+        run: dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts --nologo
+
+      - name: The package is a tool with the readme and the tagged version
+        run: |
+          package="artifacts/vestige-cli.$VERSION.nupkg"
+          test -f "$package" || { echo "::error::$package was not produced"; exit 1; }
+          python3 - "$package" <<'PY'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert "README.md" in names, "package must embed the readme"
+          assert any(n.endswith("DotnetToolSettings.xml") for n in names), "package must be a dotnet tool"
+          assert any(n.endswith("/vestige.dll") for n in names), "package must contain the vestige assembly"
+          PY
+
+      - name: The packed tool installs and runs
+        run: |
+          work="$(mktemp -d)"
+          cd "$work"
+          dotnet new tool-manifest >/dev/null
+          dotnet tool install vestige-cli --version "$VERSION" --add-source "$GITHUB_WORKSPACE/artifacts" --ignore-failed-sources
+          dotnet vestige --help | grep -q -- '--by-root-kind'
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Push to NuGet
+    needs: pack
+    runs-on: ubuntu-24.04
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/vestige-cli
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: nupkg
+          path: artifacts
+
+      - name: Sign in to nuget.org with the OIDC token
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push the package
+        run: |
+          dotnet nuget push "artifacts/*.nupkg" \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json
