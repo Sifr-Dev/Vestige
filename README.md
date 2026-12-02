@@ -88,12 +88,12 @@ dotnet restore tests/Vestige.Tests/Vestige.Tests.csproj --locked-mode
 dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
 dotnet build src/Vestige/Vestige.csproj --no-restore -c Release
 dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts
-dotnet tool install Vestige --version 0.2.0 --add-source ./artifacts
+dotnet tool install vestige-cli --version 0.2.0 --add-source ./artifacts
 dotnet vestige --help
 ```
 
 **47 tests passed, 0 failed, 0 skipped** (11 s), a clean Release build, and a
-`Vestige.0.2.0.nupkg` tool package that installs and exposes the `vestige`
+`vestige-cli.0.2.0.nupkg` tool package that installs and exposes the `vestige`
 command. The suite includes real EventPipe captures of the bounded
 `samples/AllocationWorkload` fixture, version-1/2/3 round trips, root-kind and
 ownership gates, malformed-document rejection and determinism checks.

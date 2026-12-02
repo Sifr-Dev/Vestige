@@ -13,9 +13,8 @@ name: Publish
 #     workflow: publish.yml
 #     environment: nuget
 #
-# The package id is `Vestige`, which nuget.org assigns to another publisher,
-# so the policy has to be attached to an id this account controls. The id stays
-# `Vestige` until that is resolved.
+# The package id is `vestige-cli`. It is free on nuget.org, so the trusted
+# publishing policy can be attached to the project on the first tag.
 #
 # Building and publishing are separate jobs so the job holding `id-token: write`
 # never runs the pack.
@@ -78,7 +77,7 @@ jobs:
 
       - name: The package is a tool with the readme and the tagged version
         run: |
-          package="artifacts/Vestige.$VERSION.nupkg"
+          package="artifacts/vestige-cli.$VERSION.nupkg"
           test -f "$package" || { echo "::error::$package was not produced"; exit 1; }
           python3 - "$package" <<'PY'
           import sys, zipfile
@@ -93,7 +92,7 @@ jobs:
           work="$(mktemp -d)"
           cd "$work"
           dotnet new tool-manifest >/dev/null
-          dotnet tool install Vestige --version "$VERSION" --add-source "$GITHUB_WORKSPACE/artifacts" --ignore-failed-sources
+          dotnet tool install vestige-cli --version "$VERSION" --add-source "$GITHUB_WORKSPACE/artifacts" --ignore-failed-sources
           dotnet vestige --help | grep -q -- '--by-root-kind'
 
       - name: Upload the package
@@ -110,7 +109,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: nuget
-      url: https://www.nuget.org/packages/Vestige
+      url: https://www.nuget.org/packages/vestige-cli
     permissions:
       id-token: write # trusted publishing
     steps:
