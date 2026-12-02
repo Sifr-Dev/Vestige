@@ -178,22 +178,6 @@ Usage: vestige diff <baseline.json> <candidate.json> [--fail-over <bytes>] [--al
 مجموعة ملكية، وطول اسم النوع 4096 حرفًا، و256 خطوة كحد أقصى لمسار الدليل،
 وملف إدخال بحد أقصى 256 MiB.
 
-## البنية والتنفيذ
-
-```text
-src/Vestige
-  Program.cs             CLI parsing and command dispatch
-  HeapCapture.cs         EventPipe session and snapshot collection
-  HeapGraphBuilder.cs    object graph, references and ownership paths
-  RetentionGraph.cs      reachability, dominators and exclusive retention
-  RootKinds.cs           pinned mapping to the TraceEvent GCRootKind enum
-  HeapSnapshot.cs        versioned snapshot model and validation
-  DiffReport.cs          type, root-kind and ownership comparisons
-  ReportFormat.cs        human and signed output rendering
-tests/Vestige.Tests        unit, validation and live-capture integration suites
-samples/AllocationWorkload  bounded fixture used by capture tests
-```
-
 ## التحقق
 
 ```sh
@@ -213,6 +197,22 @@ dotnet vestige --help
 
 إضافةً إلى ذلك، يحزّم CI الأداة ويثبّتها من مصدر الحزمة المحلي ويتحقق من أن
 `--by-root-kind` يفشل فوق الميزانية وينجح تحتها.
+
+## البنية والتنفيذ
+
+```text
+src/Vestige
+  Program.cs             CLI parsing and command dispatch
+  HeapCapture.cs         EventPipe session and snapshot collection
+  HeapGraphBuilder.cs    object graph, references and ownership paths
+  RetentionGraph.cs      reachability, dominators and exclusive retention
+  RootKinds.cs           pinned mapping to the TraceEvent GCRootKind enum
+  HeapSnapshot.cs        versioned snapshot model and validation
+  DiffReport.cs          type, root-kind and ownership comparisons
+  ReportFormat.cs        human and signed output rendering
+tests/Vestige.Tests        unit, validation and live-capture integration suites
+samples/AllocationWorkload  bounded fixture used by capture tests
+```
 
 ## استكشاف الأخطاء وإصلاحها
 
@@ -268,8 +268,8 @@ dotnet vestige --help
 ## الترخيص
 
 **لا يُمنح أي ترخيص.** لا يحتوي هذا المستودع على ملف `LICENSE` ولا على أي بيان
-آخر — بيانات وصفية أو شارة أو ملاحظة إصدار أو بيان حزمة — يمنح حقوق إعادة
-الاستخدام. جميع الحقوق محفوظة لصاحب حقوق النشر: النسخ أو التعديل أو إعادة
+آخر يمنح حقوق إعادة الاستخدام، لا في البيانات الوصفية ولا في الشارة ولا في ملاحظة
+الإصدار ولا في بيان الحزمة. جميع الحقوق محفوظة لصاحب حقوق النشر: النسخ أو التعديل أو إعادة
 التوزيع أو الترخيص من الباطن لهذا الكود يتطلب إذنًا كتابيًا. على وجه الخصوص،
 هذا المشروع ليس مرخّصًا بـ MIT حتى لو أظهرته قائمة مجلدات أو ماسح أو مُجمّع
 على هذا النحو.
