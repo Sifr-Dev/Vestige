@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/limits.md)
+
 Vestige measures one thing well: shallow managed bytes grouped by type, root kind
 and ownership group, compared between two captures. Everything below explains
 where that measurement stops.

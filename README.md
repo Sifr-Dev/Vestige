@@ -212,6 +212,7 @@ hides, is in [docs/limits.md](docs/limits.md).
   the package check.
 - [Limits](docs/limits.md): platform support, permissions, capture cost and what
   the report cannot see.
+- [Documentation in Arabic](docs/ar/): the same deep documents, translated.
 
 ## Verification
 

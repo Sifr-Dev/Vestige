@@ -1,5 +1,7 @@
 # Verification
 
+**English** | [العربية](ar/verification.md)
+
 This page records what was run, on which machine, and what came back. The
 numbers below are from one session on 2 December 2026.
 
