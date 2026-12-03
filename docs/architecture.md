@@ -1,5 +1,7 @@
 # Architecture
 
+**English** | [العربية](ar/architecture.md)
+
 Vestige has two commands. `capture` attaches to a live .NET process, collects the GC
 heap through EventPipe, and writes a versioned JSON snapshot. `diff` reads two
 snapshots, computes positive retention deltas by type, root kind and ownership
