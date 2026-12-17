@@ -230,4 +230,4 @@ local tool manifest and exposes `vestige`. The transcript for all of it is in
 
 MIT. See [LICENSE](LICENSE).
 
-Copyright (c) 2026 Mohamed Salahy.
+Copyright (c) 2026 Mohamed Salahi.
