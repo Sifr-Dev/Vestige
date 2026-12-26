@@ -26,7 +26,7 @@ dotnet build src/Vestige/Vestige.csproj --no-restore -c Release --nologo
 ```
 
 ```text
-  Vestige -> /home/sifr/Workspaces/sifr/repos/Vestige/src/Vestige/bin/Release/net10.0/vestige.dll
+  Vestige -> /srv/vestige/src/Vestige/bin/Release/net10.0/vestige.dll
 
 Build succeeded.
     0 Warning(s)
@@ -45,9 +45,9 @@ dotnet test tests/Vestige.Tests/Vestige.Tests.csproj --no-restore --nologo
 ```
 
 ```text
-  Vestige -> /home/sifr/Workspaces/sifr/repos/Vestige/src/Vestige/bin/Debug/net10.0/vestige.dll
-  Vestige.Tests -> /home/sifr/Workspaces/sifr/repos/Vestige/tests/Vestige.Tests/bin/Debug/net10.0/Vestige.Tests.dll
-Test run for /home/sifr/Workspaces/sifr/repos/Vestige/tests/Vestige.Tests/bin/Debug/net10.0/Vestige.Tests.dll (.NETCoreApp,Version=v10.0)
+  Vestige -> /srv/vestige/src/Vestige/bin/Debug/net10.0/vestige.dll
+  Vestige.Tests -> /srv/vestige/tests/Vestige.Tests/bin/Debug/net10.0/Vestige.Tests.dll
+Test run for /srv/vestige/tests/Vestige.Tests/bin/Debug/net10.0/Vestige.Tests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 
 Passed!  - Failed:     0, Passed:    47, Skipped:     0, Total:    47, Duration: 11 s - Vestige.Tests.dll (net10.0)
@@ -79,9 +79,9 @@ dotnet pack src/Vestige/Vestige.csproj --no-restore -c Release -o artifacts --no
 ```
 
 ```text
-  Vestige -> /home/sifr/Workspaces/sifr/repos/Vestige/src/Vestige/bin/Release/net10.0/vestige.dll
-  Vestige -> /home/sifr/Workspaces/sifr/repos/Vestige/src/Vestige/bin/Release/net10.0/publish/
-  Successfully created package '/home/sifr/.cache/vestige-tmp/artifacts/vestige-cli.0.2.0.nupkg'.
+  Vestige -> /srv/vestige/src/Vestige/bin/Release/net10.0/vestige.dll
+  Vestige -> /srv/vestige/src/Vestige/bin/Release/net10.0/publish/
+  Successfully created package '/tmp/vestige-tmp/artifacts/vestige-cli.0.2.0.nupkg'.
 ```
 
 الحزمة بحجم 5,571,016 بايت وتحتوي إعدادات الأداة والتجميعة وREADME والترخيص:
@@ -101,15 +101,15 @@ LICENSE
 وتُثبَّت من مصدر محلي في بيان أدوات جديد:
 
 ```sh
-cd /home/sifr/.cache/vestige-tmp/tool-final-1836410
+cd /tmp/vestige-tmp/tool-final-1836410
 dotnet new tool-manifest --force
-dotnet tool install vestige-cli --version 0.2.0 --add-source /home/sifr/Workspaces/sifr/repos/Vestige/artifacts --ignore-failed-sources
+dotnet tool install vestige-cli --version 0.2.0 --add-source /srv/vestige/artifacts --ignore-failed-sources
 dotnet vestige --help
 ```
 
 ```text
 You can invoke the tool from this directory using the following commands: 'dotnet tool run vestige' or 'dotnet vestige'.
-Tool 'vestige-cli' (version '0.2.0') was successfully installed. Entry is added to the manifest file /home/sifr/.cache/vestige-tmp/tool-final-1836410/dotnet-tools.json.
+Tool 'vestige-cli' (version '0.2.0') was successfully installed. Entry is added to the manifest file /tmp/vestige-tmp/tool-final-1836410/dotnet-tools.json.
 Usage: vestige diff <baseline.json> <candidate.json> [--fail-over <bytes>] [--allow <type>] [--by-root-kind [--fail-over-root-kind <bytes>]] [--by-ownership [--fail-over-ownership <bytes>]]
        vestige capture --pid <process-id> --output <snapshot.json> [--duration <milliseconds>] [--root-analysis] [--ownership-paths]
 Compare retained bytes and object counts by type. Exit 1 when the budget is exceeded.
@@ -126,8 +126,8 @@ Compare retained bytes and object counts by type. Exit 1 when the budget is exce
 منفصلان، كما ينبغي لبوابة تراجعات.
 
 ```sh
-V=/home/sifr/Workspaces/sifr/repos/Vestige
-D=/home/sifr/.cache/vestige-tmp/demo
+V=/srv/vestige
+D=/tmp/vestige-tmp/demo
 mkdir -p "$D"
 cd "$D"
 
