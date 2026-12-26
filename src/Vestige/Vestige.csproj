@@ -5,8 +5,8 @@
     <RootNamespace>Vestige</RootNamespace>
     <Version>0.2.0</Version>
     <Description>.NET GC retention diagnostics for Linux.</Description>
-    <Authors>Mohamed Salahy</Authors>
-    <Copyright>Copyright (c) 2026 Mohamed Salahy</Copyright>
+    <Authors>Mohamed Abdullah Salahi</Authors>
+    <Copyright>Copyright (c) 2026 Mohamed Abdullah Salahi</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/Sifr-Dev/Vestige</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Sifr-Dev/Vestige</RepositoryUrl>

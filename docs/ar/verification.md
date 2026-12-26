@@ -95,7 +95,7 @@ LICENSE
 ```
 
 يعلن nuspec أن `<license type="expression">MIT</license>` و
-`Copyright (c) 2026 Mohamed Salahy`، فبيانات تعريف الحزمة تطابق ترخيص
+`Copyright (c) 2026 Mohamed Abdullah Salahi`، فبيانات تعريف الحزمة تطابق ترخيص
 المستودع.
 
 وتُثبَّت من مصدر محلي في بيان أدوات جديد:

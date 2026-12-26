@@ -94,7 +94,7 @@ LICENSE
 ```
 
 The nuspec declares `<license type="expression">MIT</license>` and
-`Copyright (c) 2026 Mohamed Salahy`, so the package metadata matches the
+`Copyright (c) 2026 Mohamed Abdullah Salahi`, so the package metadata matches the
 repository licence.
 
 It installs from a local source into a fresh tool manifest:
